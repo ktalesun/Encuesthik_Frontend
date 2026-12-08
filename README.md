@@ -103,7 +103,24 @@ docker compose down
 
 ### Integración continua
 
-El workflow `.github/workflows/docker-build.yml` construye la imagen en cada *push* y *pull request*.
+Dos servicios de CI en la nube se disparan en cada *push* y *pull request*:
+
+| Servicio | Archivo | Qué hace |
+|---|---|---|
+| GitHub Actions | `.github/workflows/docker-build.yml` | Corre las pruebas de Vitest y construye la imagen del frontend |
+| CircleCI | `.circleci/config.yml` | Corre las pruebas, construye la imagen y la publica en GitHub Container Registry (`ghcr.io/ktalesun/encuesthik-web`) desde `main` y las etiquetas `vX.Y.Z` |
+
+CircleCI necesita las variables `GHCR_USER` y `GHCR_TOKEN` (token con permiso `write:packages`).
+
+```bash
+pnpm test    # pruebas unitarias (Vitest)
+```
+
+El historial de versiones está en [CHANGELOG.md](CHANGELOG.md).
+
+### Pipeline de Jenkins
+
+El pipeline de integración continua (Jenkins) vive en el repositorio del backend (`sistema-encuestas-back`): clona este repositorio, construye su imagen y verifica que se comunica con el backend por nombre de servicio. Ver la sección *Integración continua con Jenkins* de ese README.
 
 ## 🔐 Autenticación
 
